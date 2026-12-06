@@ -151,7 +151,7 @@ body.standalone{padding:env(safe-area-inset-top) env(safe-area-inset-right) 0 en
 body.standalone.livemode #live{height:calc(100dvh - env(safe-area-inset-top));padding-bottom:max(8px, env(safe-area-inset-bottom))}
 
 /* ===================== 휴대폰 화면 (폭 760px 이하) ===================== */
-@media (max-width:760px){
+@media (max-width:760px), (max-height:500px) and (orientation:landscape){
   .wrap{padding:12px 12px 40px}
   header{gap:8px;margin-bottom:12px;align-items:flex-start}
   h1{font-size:16px;line-height:1.35}
@@ -528,7 +528,7 @@ body.livemode #live .lseled input.bad{border-color:#f23645;color:#f23645}
 
 /* ---------- 휴대폰: 그리기 도구는 ✏️ 하나로 접고, 계산기는 아래에서 올라오는 시트로 ---------- */
 #live .ldraw .ldtog{display:none}
-@media (max-width:760px){
+@media (max-width:760px), (max-height:500px) and (orientation:landscape){
   #live .ldraw .ldtog{display:inline-block}
   #live .ldraw:not(.open) > button:not(.ldtog){display:none}
   #live .ldraw:not(.open){grid-template-columns:auto}
@@ -536,6 +536,41 @@ body.livemode #live .lseled input.bad{border-color:#f23645;color:#f23645}
   #live .lcalc{position:fixed;left:0;right:0;bottom:0;top:auto;width:auto;max-height:62dvh;border-radius:14px 14px 0 0;
     padding:10px 14px calc(14px + env(safe-area-inset-bottom));font-size:13px;z-index:30;box-shadow:0 -8px 30px rgba(0,0,0,.5)}
   #live .lcalc input{font-size:16px}   /* iOS: 16px 미만이면 입력할 때 화면이 확대됨 */
+}
+
+/* ---------- 차트 크게: 휴대폰은 위쪽을 두 줄로 줄이고, ⛶ 크게 보기면 차트만 ---------- */
+#live .lfloat{display:none;position:absolute;left:6px;top:6px;z-index:6;align-items:center;gap:6px;padding:3px 4px 3px 4px;border-radius:9px;background:rgba(18,23,34,.82);color:#e6e6e6;font-size:13px;font-weight:600;font-variant-numeric:tabular-nums;pointer-events:auto}
+#live .lfloat button{width:30px;height:28px;border:0;border-radius:7px;background:rgba(255,255,255,.1);color:#fff;font-size:17px;line-height:1;cursor:pointer;padding:0}
+body.lfull #live .lhead,body.lfull #live .meter,body.lfull #live .lctl{display:none!important}
+body.lfull #live .lfloat{display:flex}
+body.lfull #live .ldraw{top:42px}
+body.lfull.livemode #live{padding:0;gap:0}
+body.lfull #live .lchart{border-radius:0}
+@media (max-width:760px), (max-height:500px) and (orientation:landscape){
+  body.livemode #live{padding:calc(4px + env(safe-area-inset-top)) 4px calc(2px + env(safe-area-inset-bottom));gap:4px}
+  #live .lhead{flex-wrap:nowrap;align-items:center;gap:6px;min-height:34px}
+  #live .lback{font-size:20px;padding:0 8px 3px}
+  #live .lsym{font-size:16px}
+  #live .lsub:not(#lChg){display:none}
+  #live .lright{gap:8px;align-items:center}
+  #live .lright > div:first-child{display:flex;align-items:baseline;gap:6px}
+  #live #lChg{font-size:11.5px}
+  #live .lprice{font-size:15px}
+  #live .lrsi .n{font-size:19px}
+  #live .lrsi .l{display:none}
+  #live .meter{display:none}
+  #live .lctl{flex-wrap:nowrap!important;overflow-x:auto;gap:5px;padding-bottom:0}
+  body.lmore #live .lctl{flex-wrap:wrap!important}
+  #live .lctl .osnoti{padding:5px 8px}
+  #live .lcdwrap{font-size:11px!important;white-space:nowrap}
+  #live .tfbar .tfb{min-width:32px;padding:5px 6px;font-size:12.5px}
+  #live .lchart{min-height:200px;border-radius:3px}
+}
+/* 휴대폰 가로 화면: 위쪽 정보 줄은 숨기고 버튼 한 줄만 */
+@media (max-height:500px) and (orientation:landscape){
+  #live .lhead,#live .meter{display:none!important}
+  body.livemode #live{padding:2px 4px;gap:2px}
+  #live .lctl{flex-wrap:nowrap!important;overflow-x:auto}
 }
 </style>
 </head>
@@ -706,6 +741,7 @@ body.livemode #live .lseled input.bad{border-color:#f23645;color:#f23645}
       쿨다운 <input type="text" id="lEmaCd" class="tfin" style="width:38px;text-align:center" autocomplete="off">분</span>
     <span class="b lcdwrap" style="font-size:12px;color:var(--text)">봉 마감까지 <b id="lCd" style="font-variant-numeric:tabular-nums">–</b></span>
     <span class="lsec lhint" title="드래그: 이동 · 휠: 확대/축소 · 가격축 드래그: 세로 배율 · 가격축 더블클릭: 자동 배율 · 더블클릭/Alt+R: 기본 보기 · Alt+H: 가로선 · Alt+V: 세로선 · 선 클릭 후 드래그: 이동 · Delete: 삭제 · Ctrl/⌘+Z: 되돌리기 (Mac은 Alt = Option)">· 드래그 이동 · 휠 확대 · 더블클릭 초기화 · <b style="color:#8fa8ff">Shift+드래그 측정 · Alt+H 가로선 · Alt+V 세로선 · Alt+T 추세선 · Alt+F 피보나치 · Alt+Q 손익비 · Alt+W 배율 · Alt+A 알림 · 더블클릭 = 가격 입력 · Del 삭제</b></span>
+    <button id="lFullBtn" class="osnoti" title="크게 보기: 위쪽 정보·버튼을 숨기고 차트만 화면 가득">⛶ 크게</button>
     <button id="lRRBtn" class="osnoti" title="손익비 계산기 (Alt+Q · Mac은 Option+Q): 허용 손실·진입가·손절가로 진입 수량 계산">⚖️ 손익비</button>
     <button id="lLevBtn" class="osnoti" title="배율 계산기 (Alt+W · Mac은 Option+W): 실격 기준 잔고·버틸 폭으로 포지션·실격가 계산 + 전략 메모·연승">📊 배율</button>
     <span class="lsw lsec"><button id="lSndBtn" class="osnoti" title="가로선·세로선 알림음 고르기">🔊 선 알림음</button>
@@ -716,6 +752,7 @@ body.livemode #live .lseled input.bad{border-color:#f23645;color:#f23645}
   </div>
   <div class="lohlc lsec" id="lOhlc"></div>
   <div class="lchart"><canvas id="lCanvas"></canvas>
+    <div class="lfloat" id="lFloat"><button id="lFloatBack" title="대시보드로">‹</button><span id="lFloatTxt">–</span><button id="lFloatExit" title="크게 보기 끄기">⤡</button></div>
     <div class="ldraw" id="lDraw">
       <button class="ldtog" id="lDrawTog" title="그리기 도구 펼치기/접기">✏️</button>
       <button data-dr="h" title="가로선 (Alt+H) — 누른 뒤 차트를 클릭해 배치">─</button>
@@ -2644,7 +2681,7 @@ async function liveMain(sym, tf){
   // ================= TradingView 방식 차트 엔진 =================
   // 보기 상태: bs = 봉 간격(px), ro = 마지막 봉 오른쪽 여백(봉 수, 음수면 과거 보는 중)
   const V = {bs:7, ro:6, auto:true, pLo:0, pHi:1, mx:null, my:null, drag:null, samples:[], inertia:0, loading:false, noMore:false};
-  const AXIS_W = 74, TIME_H = 24, PAD_T = 12;
+  const AXIS_W = matchMedia('(max-width:760px), (max-height:500px) and (orientation:landscape)').matches ? 66 : 74, TIME_H = 24, PAD_T = 12;   // 휴대폰은 가격축을 조금 좁게
   const cv = $('#lCanvas');
   const tzOff = -new Date().getTimezoneOffset() * 60000;   // 시간축 눈금을 현지(KST) 기준으로 정렬
   let TFMS = TF_MS_ALL[tf];
@@ -4143,9 +4180,31 @@ async function liveMain(sym, tf){
   }
   connect();
 
+  // ⛶ 크게 보기: 위쪽 정보·버튼 숨기고 차트만 (안드로이드 브라우저는 주소창까지 숨김). 켜 둔 상태는 기억
+  const FULL_K = 'lFull', isApp = matchMedia('(display-mode: standalone)').matches || navigator.standalone;
+  let fullTxtT = 0;
+  function setFull(on, fromUser){
+    document.body.classList.toggle('lfull', on);
+    $('#lFullBtn').classList.toggle('on', on);
+    try{ localStorage.setItem(FULL_K, on ? '1' : '0'); }catch(_){}
+    const de = document.documentElement;
+    if(on && fromUser && !isApp && de.requestFullscreen && !document.fullscreenElement) de.requestFullscreen({navigationUI:'hide'}).catch(() => {});
+    if(!on && document.fullscreenElement) document.exitFullscreen().catch(() => {});
+    clearInterval(fullTxtT);
+    if(on){
+      const up = () => { $('#lFloatTxt').textContent = `${$('#lSym').textContent} ${$('#lPrice').textContent} · ${TF_LABEL[tf] || tf}`; };
+      up(); fullTxtT = setInterval(up, 500);
+    }
+    schedule(); setTimeout(schedule, 120);
+  }
+  $('#lFullBtn').addEventListener('click', e => { setFull(!document.body.classList.contains('lfull'), true); e.currentTarget.blur(); });
+  $('#lFloatExit').addEventListener('click', () => setFull(false));
+  $('#lFloatBack').addEventListener('click', () => $('#lBack').click());
+  try{ if(localStorage.getItem(FULL_K) === '1') setFull(true, false); }catch(_){}
+
   // 휴대폰: ✏️ 버튼으로 그리기 도구 펼치기/접기 (도구를 고르면 자동으로 접힘)
   $('#lDrawTog').addEventListener('click', e => { e.stopPropagation(); $('#lDraw').classList.toggle('open'); e.currentTarget.blur(); });
-  $('#lDraw').addEventListener('click', e => { if(e.target.closest('button[data-dr], button[data-sh]') && matchMedia('(max-width:760px)').matches) $('#lDraw').classList.remove('open'); });
+  $('#lDraw').addEventListener('click', e => { if(e.target.closest('button[data-dr], button[data-sh]') && matchMedia('(max-width:760px), (max-height:500px) and (orientation:landscape)').matches) $('#lDraw').classList.remove('open'); });
 
   // 휴대폰: 화면을 껐다 켜거나 다른 앱에서 돌아오면 소켓을 바로 새로 열고 빠진 봉을 채움
   // (잠든 사이 끊긴 소켓이 열린 것처럼 남아 있는 경우가 있어 항상 새로 연결)
