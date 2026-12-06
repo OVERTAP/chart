@@ -530,7 +530,7 @@ body.livemode #live .lseled input.bad{border-color:#f23645;color:#f23645}
 #live .ldraw .ldtog{display:none}
 @media (max-width:760px), (max-height:500px) and (orientation:landscape){
   #live .ldraw .ldtog{display:inline-block}
-  #live .ldraw:not(.open) > button:not(.ldtog){display:none}
+  #live .ldraw:not(.open) > button:not(.ldtog):not(.ldind){display:none}
   #live .ldraw:not(.open){grid-template-columns:auto}
   #live .ldraw.open .ldtog{background:#2962ff;border-color:#2962ff}
   #live .lcalc{position:fixed;left:0;right:0;bottom:0;top:auto;width:auto;max-height:62dvh;border-radius:14px 14px 0 0;
@@ -572,6 +572,10 @@ body.lfull #live .lchart{border-radius:0}
   body.livemode #live{padding:2px 4px;gap:2px}
   #live .lctl{flex-wrap:nowrap!important;overflow-x:auto}
 }
+
+/* 보조지표 숨기기 버튼: 그리기 도구 맨 아래 (휴대폰에서 도구를 접어도 ✏️ 밑에 보임) */
+#live .ldraw .ldind{grid-column:1}
+#live .ldraw .ldind.on{background:#2962ff;border-color:#2962ff;color:#fff}
 </style>
 </head>
 <body>
@@ -740,7 +744,7 @@ body.lfull #live .lchart{border-radius:0}
     <span class="lema lsec"><button id="lEmaAl" class="osnoti" title="EMA200 터치 알림 (봉의 저가~고가가 EMA200에 닿으면, 쿨다운 동안은 다시 안 울림)">🎯 EMA200 터치 알림</button>
       쿨다운 <input type="text" id="lEmaCd" class="tfin" style="width:38px;text-align:center" autocomplete="off">분</span>
     <span class="b lcdwrap" style="font-size:12px;color:var(--text)">봉 마감까지 <b id="lCd" style="font-variant-numeric:tabular-nums">–</b></span>
-    <span class="lsec lhint" title="드래그: 이동 · 휠: 확대/축소 · 가격축 드래그: 세로 배율 · 가격축 더블클릭: 자동 배율 · 더블클릭/Alt+R: 기본 보기 · Alt+H: 가로선 · Alt+V: 세로선 · 선 클릭 후 드래그: 이동 · Delete: 삭제 · Ctrl/⌘+Z: 되돌리기 (Mac은 Alt = Option)">· 드래그 이동 · 휠 확대 · 더블클릭 초기화 · <b style="color:#8fa8ff">Shift+드래그 측정 · Alt+H 가로선 · Alt+V 세로선 · Alt+T 추세선 · Alt+F 피보나치 · Alt+Q 손익비 · Alt+W 배율 · Alt+A 알림 · 더블클릭 = 가격 입력 · Del 삭제</b></span>
+    <span class="lsec lhint" title="드래그: 이동 · 휠: 확대/축소 · 가격축 드래그: 세로 배율 · 가격축 더블클릭: 자동 배율 · 더블클릭/Alt+R: 기본 보기 · Alt+H: 가로선 · Alt+V: 세로선 · 선 클릭 후 드래그: 이동 · Delete: 삭제 · Ctrl/⌘+Z: 되돌리기 (Mac은 Alt = Option)">· 드래그 이동 · 휠 확대 · 더블클릭 초기화 · <b style="color:#8fa8ff">Shift+드래그 측정 · Alt+H 가로선 · Alt+V 세로선 · Alt+T 추세선 · Alt+F 피보나치 · Alt+Q 손익비 · Alt+W 배율 · Alt+I 지표 숨기기 · Alt+A 알림 · 더블클릭 = 가격 입력 · Del 삭제</b></span>
     <button id="lFullBtn" class="osnoti" title="크게 보기: 위쪽 정보·버튼을 숨기고 차트만 화면 가득">⛶ 크게</button>
     <button id="lRRBtn" class="osnoti" title="손익비 계산기 (Alt+Q · Mac은 Option+Q): 허용 손실·진입가·손절가로 진입 수량 계산">⚖️ 손익비</button>
     <button id="lLevBtn" class="osnoti" title="배율 계산기 (Alt+W · Mac은 Option+W): 실격 기준 잔고·버틸 폭으로 포지션·실격가 계산 + 전략 메모·연승">📊 배율</button>
@@ -768,6 +772,7 @@ body.lfull #live .lchart{border-radius:0}
       <button data-dr="measure" title="측정 (Shift + 드래그) — 상승·하락 폭, %, 봉 수, 시간">📏</button>
       <button data-dr="alert" title="선택한 선의 알림 켜기/끄기 (Alt+A · 선 더블클릭) — 가로선·세로선·추세선·연장선">🔔</button>
       <button data-dr="clear" title="이 종목의 선·도형 모두 지우기 (Ctrl/⌘+Z로 되돌리기)">🗑</button>
+      <button class="ldind" id="lIndTog" title="보조지표 숨기기/보이기 (Alt+I) — BB·EMA·SMA·세션 박스를 한 번에">👁</button>
       <div class="lseled" id="lSelEd"><span id="lSelLbl">가격</span><input type="text" id="lSelIn" autocomplete="off" title="값을 입력하고 Enter"></div>
     </div>
     <div class="ltoast" id="lToast"></div>
@@ -3216,6 +3221,30 @@ async function liveMain(sym, tf){
     legRender(); b.blur(); schedule();
   });
   legRender();
+  // 👁 보조지표 한 번에 숨기기/보이기: 숨기기 직전 상태를 기억했다가 그대로 되돌림
+  const IND_K = ['sess', 'bb', 'ema', 'sma'];
+  let indSaved = null;
+  try{ indSaved = JSON.parse(localStorage.getItem('liveIndSaved')); }catch(_){}
+  function indRender(){
+    const hidden = IND_K.every(k => !SHOW[k]);
+    $('#lIndTog').classList.toggle('on', hidden);
+    $('#lIndTog').title = hidden ? '보조지표 다시 보이기 (Alt+I)' : '보조지표 숨기기 (Alt+I) — BB·EMA·SMA·세션 박스를 한 번에';
+  }
+  function indToggle(){
+    const hidden = IND_K.every(k => !SHOW[k]);
+    if(hidden){
+      const back = indSaved && IND_K.some(k => indSaved[k]) ? indSaved : {sess:true, bb:true, ema:true, sma:true};
+      IND_K.forEach(k => { SHOW[k] = !!back[k]; });
+    } else {
+      indSaved = {}; IND_K.forEach(k => { indSaved[k] = SHOW[k]; SHOW[k] = false; });
+    }
+    try{ localStorage.setItem('liveShow', JSON.stringify(SHOW)); localStorage.setItem('liveIndSaved', JSON.stringify(indSaved)); }catch(_){}
+    legRender(); indRender(); schedule();
+    toast(hidden ? '보조지표 보이기' : '보조지표 숨김 — 👁 다시 누르면 보입니다', 1800);
+  }
+  $('#lIndTog').addEventListener('click', e => { e.stopPropagation(); indToggle(); e.currentTarget.blur(); });
+  $('#lLeg').addEventListener('click', () => setTimeout(indRender));
+  indRender();
   // EMA200 터치 알림 켜기/끄기 + 쿨다운(분)
   function eaRender(){ $('#lEmaAl').classList.toggle('on', EA.on); $('#lEmaAl').textContent = EA.on ? '🎯 EMA200 터치 알림 켜짐' : '🎯 EMA200 터치 알림 꺼짐'; if(document.activeElement !== $('#lEmaCd')) $('#lEmaCd').value = EA.cd; }
   $('#lEmaAl').addEventListener('click', e => { EA.on = !EA.on; try{ localStorage.setItem('liveEmaAlert', EA.on ? '1' : '0'); }catch(_){} eaRender(); e.currentTarget.blur(); });
@@ -4050,7 +4079,8 @@ async function liveMain(sym, tf){
     else if(e.altKey && !e.ctrlKey && !e.metaKey && c === 'KeyT'){ e.preventDefault(); drMode('trend'); }
     else if(e.altKey && !e.ctrlKey && !e.metaKey && c === 'KeyF'){ e.preventDefault(); drMode('fib'); }
     else if(e.altKey && !e.ctrlKey && !e.metaKey && c === 'KeyQ'){ e.preventDefault(); calcOpen(); }   // 손익비 계산기 열기/닫기 (Option/Alt + Q)
-    else if(e.altKey && !e.ctrlKey && !e.metaKey && c === 'KeyW'){ e.preventDefault(); levOpen(); }   // 배율 계산기 열기/닫기 (Option/Alt + W)
+    else if(e.altKey && !e.ctrlKey && !e.metaKey && c === 'KeyW'){ e.preventDefault(); levOpen(); }
+    else if(e.altKey && !e.ctrlKey && !e.metaKey && c === 'KeyI'){ e.preventDefault(); $('#lIndTog').click(); }   // 보조지표 숨기기/보이기 (Option/Alt + I)   // 배율 계산기 열기/닫기 (Option/Alt + W)
     else if(e.altKey && !e.ctrlKey && !e.metaKey && c === 'KeyH'){ e.preventDefault(); drAdd('h', V.mx, V.my); }
     else if(e.altKey && !e.ctrlKey && !e.metaKey && c === 'KeyV'){ e.preventDefault(); drAdd('v', V.mx, V.my); }
     else if(e.altKey && !e.ctrlKey && !e.metaKey && c === 'KeyA'){ e.preventDefault(); if(DR.sel != null) drToggleAlert(DR.sel); else toast('알림을 켜고 끌 선을 먼저 클릭해 선택하세요'); }
